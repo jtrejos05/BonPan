@@ -57,6 +57,7 @@ import Contact   from './pages/Contact'
 import Login       from './pages/Login'
 import Register    from './pages/Register'
 import Seguimiento from './pages/Seguimiento'
+import Temporal    from './pages/Temporal'
 
 // Admin module
 import AdminLogin       from './admin/AdminLogin'
@@ -74,7 +75,11 @@ import AdminActividad   from './admin/AdminActividad'
 import PVLogin     from './punto-venta/PVLogin'
 import PVDashboard from './punto-venta/PVDashboard'
 
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
+// true: los clientes ven la página temporal, que no depende del servidor.
+// false: vuelve la tienda completa. /admin y /punto-venta no cambian.
+const MODO_TEMPORAL = true
+
+const GOOGLE_CLIENT_ID =import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
 
 /* ─── Loading Screen ─────────────────────────── */
 function LoadingScreen({ onDone }) {
@@ -144,6 +149,7 @@ function ClientLayout() {
 
 export default function App() {
   const [loading, setLoading] = useState(() => {
+    if (MODO_TEMPORAL) return false
     // Solo mostrar loading en la primera visita de la sesión
     if (sessionStorage.getItem('bp_loaded')) return false
     sessionStorage.setItem('bp_loaded', '1')
@@ -179,7 +185,7 @@ export default function App() {
               <Route path="/punto-venta/dashboard" element={<PVDashboard />} />
 
               {/* Client module */}
-              <Route path="/*" element={<ClientLayout />} />
+              <Route path="/*" element={MODO_TEMPORAL ? <Temporal /> : <ClientLayout />} />
             </Routes>
           </BrowserRouter>
         </AuthProvider>
